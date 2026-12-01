@@ -43,6 +43,10 @@
           <li>No passport number or name</li>
           <li>Calendar reminders (.ics)</li>
         </ul>
+        <div class="hero-actions">
+          <button type="button" id="try-example" class="primary">Try an example stay</button>
+          <span class="hint">Fills in made-up dates so you can see every result, then replace them with yours.</span>
+        </div>
         <p class="today">Today in Thailand: <strong id="today-label">loading…</strong></p>
       </div>
     </section>
@@ -51,6 +55,7 @@
       <section class="panel form-panel" aria-labelledby="form-heading">
         <h2 id="form-heading">Your dates</h2>
         <p class="hint">Use the dates printed in your passport and receipts. Leave out what you do not know: each result says what it still needs.</p>
+        <p id="example-form-banner" class="example-banner" hidden>Example dates, replace with yours.</p>
         <form id="dates-form" novalidate>
           <fieldset>
             <legend>Your stay</legend>
@@ -127,6 +132,12 @@
 
       <section class="results" aria-labelledby="results-heading">
         <h2 id="results-heading" tabindex="-1">What is due, and when</h2>
+        <p class="results-note">Dates only, not legal advice; confirm with your immigration office. Rules checked on <span id="rules-checked">2 Dec 2026</span>.</p>
+        <p id="example-banner" class="example-banner" hidden>Example dates, replace with yours.</p>
+        <div id="results-empty" class="results-empty">
+          <p>Your results appear here as you enter your dates. Want to see what Stay Clock shows first?</p>
+          <button type="button" id="try-example-results">Try an example stay</button>
+        </div>
         <article class="card" id="ninety-card" data-status="needs_input">
           <header class="card-head">
             <h3>90-day report <span class="form-code">TM.47</span></h3>

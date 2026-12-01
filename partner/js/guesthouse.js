@@ -263,13 +263,25 @@ export class CheckInRules {
         stayClockLink: "",
       };
     }
-    const query = new URLSearchParams({
-      addressArrivalDate: checkIn.arrivalDate,
-      addressArrivalTime: checkIn.arrivalTime,
-    });
     return {
       note: "Foreign guest: the owner must send a TM30 notice to immigration within 24 hours of arrival. Check the exact deadline in Stay Clock.",
-      stayClockLink: `${GuesthouseData.FACTS.stayClock.href}?${query}`,
+      stayClockLink: CheckInRules.stayClockLink(checkIn.arrivalDate, checkIn.arrivalTime),
     };
+  }
+
+  /**
+   * Build the Stay Clock link that opens its calculator with an arrival filled in, so
+   * the owner sees the TM30 deadline and the full timeline there.
+   *
+   * :param arrivalDate: The arrival date, YYYY-MM-DD.
+   * :param arrivalTime: The arrival time, HH:MM, or "" when unknown.
+   * :return: The link.
+   */
+  static stayClockLink(arrivalDate, arrivalTime) {
+    const query = new URLSearchParams({addressArrivalDate: arrivalDate});
+    if (arrivalTime) {
+      query.set("addressArrivalTime", arrivalTime);
+    }
+    return `${GuesthouseData.FACTS.stayClock.href}?${query}`;
   }
 }

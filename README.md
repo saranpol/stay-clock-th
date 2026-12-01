@@ -31,6 +31,11 @@ website, for the deadline, after the owner agrees on a consent card.
 
 **Stay Clock, without a key**
 
+- Press **Try an example stay** (at the top, or in the empty results column) to fill a
+  realistic example counted from today: entry 30 days ago, permitted until 60 days
+  ahead, staying over 90 days, arrived at the address yesterday at 15:00, an extension
+  holder who plans to travel. All four cards and the timeline fill at once, labelled
+  "Example dates, replace with yours" until you change a field.
 - Enter your dates (entry stamp, permitted-until date, optional receipt due date,
   address arrival for TM30, extension and travel plans). No passport number or name.
 - See four result cards (90-day report, TM30, permission to stay, re-entry permit), each
@@ -57,7 +62,11 @@ provider through the runtime's settings panel)
 - "A foreign guest checks in today at 14:00. What must I file and by when?" The desk
   assistant reads today's date from its own page, asks Stay Clock (consent card first),
   and answers with Stay Clock's deadline, for example "TM30 within 24 hours: by Thu 3 Dec
-  2026 at 14:00, filed by the owner", with the source.
+  2026 at 14:00, filed by the owner", with the source, and ends with a link, "Open the
+  full timeline in Stay Clock", that opens Stay Clock with the arrival filled in.
+- The chat shows suggested questions as buttons. A button puts its question in the chat
+  box without sending it; a line above them says that the chat needs your key while the
+  check-in form works without one.
 - "Record a check-in: a Thai guest arrived today at 10:15 in the Teak Room." A
   confirmation dialog shows the check-in before it is stored.
 
@@ -111,6 +120,7 @@ Baan Suan (`partner/site-actions.js`):
 | Action | Effect | What it does |
 | --- | --- | --- |
 | `get_guesthouse_state` | read | Today's date and time in Chiang Mai, rooms, the check-in form, the last 10 check-ins, page facts with the Stay Clock link |
+| `get_stay_clock_link` | read | The "Open the full timeline in Stay Clock" link for an arrival date and time (Stay Clock's `?addressArrivalDate=` link) |
 | `fill_check_in_form` | write | Puts a check-in in the desk form without recording it |
 | `record_check_in` | irreversible | Stores a demo check-in (arrival date and time, foreign or Thai, room) in localStorage. The runtime asks first: `site.js` shows a dialog with the details and the site's own check, and refuses with the site's reason before any dialog when the check fails |
 
@@ -243,17 +253,21 @@ partner/                      Baan Suan (Vercel, root)
   the overstay fine at 39, 40 and 41 days (cap 20,000 THB), the re-entry warning, input
   refusals, the 120-day timeline, the `.ics` file (UTC for the TM30 time, plain dates
   otherwise, folded lines), and time-zone safety: the same result when the machine runs
-  in Kiritimati, Los Angeles, Bangkok or UTC.
+  in Kiritimati, Los Angeles, Bangkok or UTC. Also: official and legal sources come
+  first in every list, the TM30 and fine rules cite the Immigration Act sections, the
+  example stay fills every section on any day, and the overstay fine table's totals.
 - `site/tests/agentified.test.mjs`: the network, manifest, actions and bridge with the
   real runtime and a scripted model: grounding and date rules kept, actions match the
   manifest, the bridge shares exactly the two reads with `"*"`, reads change nothing,
   writes change the page and refuse bad input, the calculator read matches what the page
-  shows, saving and reloading, the calendar file, the page without the assistant, and
-  one model call stays under 16,000 characters.
+  shows, saving and reloading, the calendar file, the page without the assistant, the
+  "Try an example stay" buttons and their label, and one model call stays under 16,000
+  characters.
 - `partner/tests/agentified.test.mjs`: the skill's template suite filled in for the
   desk: the confirmation dialog's words and details, a decline changes nothing, each
   refusal opens no dialog and gives the site's reason, the approved call stores the same
-  record as the page's own form, and no record holds personal data.
+  record as the page's own form, and no record holds personal data. Also the Stay Clock
+  link read, and the suggested-question buttons (they fill the chat box, never send).
 - `partner/tests/peer_call.test.mjs`: both sites at their **deployed** addresses (served
   from disk by a stub fetch), the real runtime, a scripted router and a fake key. One
   consent card before any contact; Stay Clock's files and bridge load from
@@ -264,8 +278,22 @@ partner/                      Baan Suan (Vercel, root)
 
 ## Sources
 
+Official and legal sources first, as on the page and in what the assistant cites.
+Rules checked on 2 Dec 2026.
+
 - Immigration Bureau of Thailand (official): https://www.immigration.go.th/
+- Immigration Act B.E. 2522 (1979), law text: unofficial English translation hosted by
+  the Royal Thai Police (the Thai text is binding):
+  https://royalthaipolice.go.th/downloads/laws/laws_03_03-03.pdf. Stay Clock cites
+  section 37(5) (90-day notice), 38 (TM30: house owner, landlord or hotel manager
+  within 24 hours), 39 (leaving ends the permission unless re-entry is granted), 76
+  (90-day notice: fine up to 5,000 THB plus up to 200 THB a day), 77 (TM30: fine up to
+  2,000 THB, or 2,000 to 10,000 THB for a hotel manager) and 81 (overstay: fine up to
+  20,000 THB, up to 2 years in prison, or both).
 - Online 90-day report portal, TM.47 (official): https://tm47.immigration.go.th/
+- Online TM30 notification of residence for foreigners (official): https://tm30.immigration.go.th/
+- Royal Thai Embassy, Washington DC, overstay regulations (official; 500 THB a day,
+  20,000 THB cap): https://washingtondc.thaiembassy.org/en/page/advice-on-thailand-visa-overstay-regulations
 - Acclime, 90-day reporting online: https://thailand.acclime.com/guides/90-day-reporting-online/
 - The Thaiger, how to complete your 90-day residency report: https://thethaiger.com/guides/visa-information/how-to-complete-your-90-day-residency-report-for-long-term-visa-holders-in-thailand
 - Chiang Mai Property, 90-day report in Thailand: https://chiangmai-property.com/chiang-mai/blog/90-day-report-thailand
@@ -273,7 +301,10 @@ partner/                      Baan Suan (Vercel, root)
 - Duolexx, TM30 vs the 90-day report: https://duolexx.com/en/blog/tm30-vs-90-day-report-in-thailand-the-two-rules-explained
 
 Each rule in `site/js/stay-rules.js` names the sources it comes from, and the page shows
-them. Stay Clock applies no rule beyond these sources.
+them. Stay Clock applies no rule beyond these sources. Amounts that only guides give are
+labelled "per guides": the 2,000 THB late-report fine, the 4,000 to 5,000 THB quoted
+in practice for being caught (the Act's ceiling is 5,000 THB plus 200 THB a day), and
+office practice on a new TM30 after travel.
 
 ## Disclaimer
 

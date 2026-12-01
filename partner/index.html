@@ -98,6 +98,13 @@
       <h2 id="assistant-heading">Ask the Baan Suan desk assistant</h2>
       <p>Try "A foreign guest checks in today at 14:00. What must I file and by when?" The assistant asks Stay Clock, another agent website, after you agree on a card. It can also put a check-in in the form, or record it after you confirm.</p>
       <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Before the assistant contacts Stay Clock, a card shows you the request, and Stay Clock's network then runs in this browser on your key. You confirm anything that cannot be undone before it happens.</p>
+      <p class="key-note"><strong>The chat needs your own AI key</strong>, added in ⚙ AI model settings below. The check-in form above works without one.</p>
+      <div class="prompt-chips" role="group" aria-label="Suggested questions">
+        <button type="button" class="prompt-chip" id="prompt-tm30">A foreign guest checks in today at 14:00, what must I file?</button>
+        <button type="button" class="prompt-chip" id="prompt-record">Record a Thai guest's check-in</button>
+        <button type="button" class="prompt-chip" id="prompt-rooms">Which room sleeps four?</button>
+      </div>
+      <p id="prompt-status" class="hint" role="status"></p>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>

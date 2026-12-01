@@ -16,6 +16,11 @@ export class DeskPage {
   static STORAGE_KEY = "baan-suan-desk-log-v1";
 
   /**
+   * The words of every link that opens an arrival in Stay Clock.
+   */
+  static STAY_CLOCK_LINK_TEXT = "Open the full timeline in Stay Clock";
+
+  /**
    * The most check-ins the demo log keeps. The oldest go first.
    */
   static MAX_LOG = 50;
@@ -191,6 +196,31 @@ export class DeskPage {
   }
 
   /**
+   * Give the link that opens Stay Clock with a guest's arrival filled in. Changes nothing.
+   *
+   * :param input: arrivalDate and, if known, arrivalTime.
+   * :return: {ok: true, text, url}, or {ok: false, reason, field}.
+   */
+  stayClockLink(input) {
+    const arrivalDate = String(input.arrivalDate || "").trim();
+    const arrivalTime = String(input.arrivalTime || "").trim();
+    if (!arrivalDate) {
+      return CheckInRules.refuse("arrivalDate", "Give the arrival date.");
+    }
+    for (const [name, value] of [["arrivalDate", arrivalDate], ["arrivalTime", arrivalTime]]) {
+      const refusal = CheckInRules.checkField(name, value);
+      if (refusal) {
+        return refusal;
+      }
+    }
+    return {
+      ok: true,
+      text: DeskPage.STAY_CLOCK_LINK_TEXT,
+      url: CheckInRules.stayClockLink(arrivalDate, arrivalTime),
+    };
+  }
+
+  /**
    * Check a check-in without recording it, and say what it would record.
    *
    * :param input: arrivalDate, arrivalTime, nationality and roomId.
@@ -290,7 +320,7 @@ export class DeskPage {
       const link = this.doc.createElement("a");
       link.setAttribute("href", record.stayClockLink);
       link.setAttribute("rel", "noopener");
-      link.textContent = "Open this arrival in Stay Clock";
+      link.textContent = DeskPage.STAY_CLOCK_LINK_TEXT;
       this.result.append(link);
     }
     this.result.hidden = false;
@@ -314,7 +344,7 @@ export class DeskPage {
         const link = this.doc.createElement("a");
         link.setAttribute("href", record.stayClockLink);
         link.setAttribute("rel", "noopener");
-        link.textContent = "TM30 deadline in Stay Clock";
+        link.textContent = DeskPage.STAY_CLOCK_LINK_TEXT;
         item.append(link);
       }
       items.push(item);

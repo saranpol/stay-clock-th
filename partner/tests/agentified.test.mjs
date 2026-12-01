@@ -966,6 +966,9 @@ class AgentifiedSiteTest {
     assert.equal(receipt.result.stayClockLink, "https://saranpol.github.io/stay-clock-th/?addressArrivalDate=2026-12-02&addressArrivalTime=14%3A00");
     // The page shows the new check-in where its own button would.
     assert.equal(document.getElementById("checkin-result").hidden, false);
+    const shown = document.getElementById("checkin-result").children;
+    assert.equal(shown[2].textContent, "Open the full timeline in Stay Clock");
+    assert.equal(shown[2].getAttribute("href"), receipt.result.stayClockLink);
     assert.equal(document.getElementById("checkin-log").children.length, 1);
     assert.equal(document.getElementById("log-empty").hidden, true);
     // The page's own form, with the same input, stores the same record.
@@ -1021,10 +1024,75 @@ class AgentifiedSiteTest {
     assert.equal(document.getElementById("room").children.length, 5);
   }
 
+  /**
+   * The Stay Clock link read builds the link that opens Stay Clock with the arrival
+   * filled in, changes nothing, and refuses a time it cannot read. The instructions tell
+   * the agent to give it after Stay Clock answers.
+   */
+  static async testStayClockLink() {
+    const loaded = await AgentifiedSiteTest.load();
+    const registry = await AgentifiedSiteTest.registry();
+    const ctx = AgentifiedSiteTest.context(loaded, registry, new ScriptedModel([]), AgentifiedSiteTest.approve);
+    const entry = await AgentifiedSiteTest.tool(loaded, ctx, "get_stay_clock_link");
+    assert.ok(entry, "website_get_stay_clock_link is not offered.");
+    const page = document.snapshot();
+    const receipt = await dispatchToolCall(ctx, entry, {arrivalDate: TODAY, arrivalTime: "14:00"}, null, []);
+    assert.equal(receipt.status, "succeeded");
+    assert.deepEqual(receipt.result, {
+      ok: true,
+      text: "Open the full timeline in Stay Clock",
+      url: "https://saranpol.github.io/stay-clock-th/?addressArrivalDate=2026-12-02&addressArrivalTime=14%3A00",
+    });
+    const dateOnly = await dispatchToolCall(ctx, entry, {arrivalDate: TODAY}, null, []);
+    assert.equal(dateOnly.result.url, "https://saranpol.github.io/stay-clock-th/?addressArrivalDate=2026-12-02");
+    const refused = await dispatchToolCall(ctx, entry, {arrivalDate: TODAY, arrivalTime: "2pm"}, null, []);
+    assert.equal(refused.result.ok, false);
+    assert.equal(refused.result.field, "arrivalTime");
+    await assert.rejects(dispatchToolCall(ctx, entry, {arrivalTime: "14:00"}, null, []), /Missing arguments.arrivalDate/);
+    assert.deepEqual(document.snapshot(), page);
+    const front = loaded.network.getAgentSpec(loaded.network.findFrontMan());
+    assert.ok(front.instructions.includes("call website_get_stay_clock_link with the same arrival, and after Stay Clock answers, end with that link and its text"));
+  }
+
+  /**
+   * Each suggested question goes into the chat box and takes focus, but is never sent.
+   * Without a chat box the page says so and changes nothing else.
+   */
+  static async testSuggestedQuestions() {
+    const { ChatPrompts } = await import("../js/chat-prompts.js");
+    const status = document.getElementById("prompt-status");
+    const page = document.snapshot();
+    // Before the runtime adds its chat box, the page explains instead.
+    assert.equal(document.getElementById("prompt-tm30").dispatch("click"), 1);
+    assert.match(status.textContent, /The chat has not loaded/);
+    const chatInput = new StubElement("textarea");
+    const typed = [];
+    chatInput.dispatchEvent = (event) => typed.push(event.type);
+    document.provide("#ns-input", [chatInput]);
+    for (const [id, question] of Object.entries(ChatPrompts.PROMPTS)) {
+      chatInput.focused = false;
+      document.getElementById(id).dispatch("click");
+      assert.equal(chatInput.value, question, id);
+      assert.equal(chatInput.focused, true, id);
+    }
+    assert.deepEqual(typed, ["input", "input", "input"]);
+    assert.equal(ChatPrompts.PROMPTS["prompt-tm30"], "A foreign guest checks in today at 14:00. What must I file and by when?");
+    assert.match(status.textContent, /Press Send once your AI key is set/);
+    // Nothing on the desk changed, apart from the status line.
+    const after = document.snapshot();
+    delete after["prompt-status"];
+    delete page["prompt-status"];
+    assert.deepEqual(after, page);
+    const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+    assert.match(html, /The chat needs your own AI key<\/strong>, added in ⚙ AI model settings below\. The check-in form above works without one\./);
+  }
+
 }
 
 test("network is valid, has no demo mode and keeps its grounding and partner rules", AgentifiedSiteTest.testNetworkIsValid);
 test("the state read has today in Chiang Mai, the rooms and the Stay Clock link", AgentifiedSiteTest.testStateHasTodayRoomsAndFacts);
+test("the Stay Clock link read gives the full-timeline link and changes nothing", AgentifiedSiteTest.testStayClockLink);
+test("suggested questions go into the chat box without being sent", AgentifiedSiteTest.testSuggestedQuestions);
 test("agentTools are local-only page actions or shared bridge actions, with no TODO left", AgentifiedSiteTest.testActionsMatchManifest);
 test("a shared write lists exact callers, never \"*\"", AgentifiedSiteTest.testSharedWritesListExactCallers);
 test("front agent reads page state through a website tool", AgentifiedSiteTest.testReadActionRunsAsTool);

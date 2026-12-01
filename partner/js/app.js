@@ -1,3 +1,4 @@
+import { ChatPrompts } from "./chat-prompts.js";
 import { DeskPage } from "./desk-page.js";
 
 /**
@@ -35,3 +36,4 @@ export class App {
 }
 
 App.page = App.start(document);
+ChatPrompts.start(document);

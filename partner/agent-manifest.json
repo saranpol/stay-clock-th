@@ -78,6 +78,7 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_guesthouse_state",
+      "get_stay_clock_link",
       "fill_check_in_form",
       "record_check_in"
     ]

@@ -316,7 +316,8 @@ class StayClockSiteTest {
     assert.ok(instructions.includes("This site cannot give legal advice, say whether someone is eligible for a visa or which visa to get"));
     assert.ok(instructions.includes("Never work out a date, a day count or a fine yourself. Call website_calculate_dates"));
     assert.ok(instructions.includes("ask for the exact date on the stamp"));
-    assert.ok(instructions.includes("give its source link"));
+    assert.ok(instructions.includes("give its source links from the result, official and legal sources first"));
+    assert.ok(instructions.includes("Quote overstay fines only from the permission section's overstayFineTHB or overstayFineTable: never multiply"));
     assert.ok(instructions.includes("Never ask for passport numbers, names, nationality or addresses."));
     assert.ok(instructions.includes("Decline legal advice, visa eligibility and which visa to get"));
     // No private context passes in either direction.
@@ -661,9 +662,63 @@ class StayClockSiteTest {
     assert.deepEqual(StayClockSiteTest.focusedIds(), ["results-heading"]);
     // The rules and sources sections come from the same data as the calculator.
     const sources = document.getElementById("sources-list").children;
-    assert.equal(sources.length, 7);
+    assert.equal(sources.length, 10);
     assert.equal(sources[0].children[2].getAttribute("href"), "https://www.immigration.go.th/");
+    assert.equal(sources[1].children[0].textContent, "Law text");
+    assert.equal(sources[1].children[2].getAttribute("href"), "https://royalthaipolice.go.th/downloads/laws/laws_03_03-03.pdf");
+    assert.equal(document.getElementById("rules-checked").textContent, "2 Dec 2026");
     assert.ok(document.getElementById("rules-list").children.length >= 8);
+  }
+
+  /**
+   * A fresh page shows an empty-results box with a "Try an example stay" button. Either
+   * example button fills a labelled example that fills every card and the timeline,
+   * moves focus to the results, and the label goes as soon as the visitor edits a field.
+   */
+  static async testTryAnExampleStay() {
+    const fresh = new StayPage(StubDocument.fromHtml(HTML, `${BASE}/`), new StubStorage()).start("");
+    const doc = fresh.doc;
+    assert.equal(doc.getElementById("results-empty").hidden, false);
+    assert.equal(doc.getElementById("example-banner").hidden, true);
+    assert.equal(doc.getElementById("ninety-card").getAttribute("data-status"), "needs_input");
+    for (const button of ["try-example", "try-example-results"]) {
+      fresh.forgetDates();
+      for (const input of Object.values(fresh.inputs)) {
+        input.value = "";
+      }
+      fresh.render();
+      doc.getElementById("results-heading").focused = false;
+      assert.equal(doc.getElementById(button).dispatch("click"), 1, button);
+      assert.deepEqual(fresh.readForm(), {
+        entryDate: "2026-11-02",
+        permittedUntil: "2027-01-31",
+        receiptNextDue: "",
+        staysOver90Days: "yes",
+        addressArrivalDate: "2026-12-01",
+        addressArrivalTime: "15:00",
+        holdsExtension: "yes",
+        travelAbroad: "yes",
+      }, button);
+      assert.equal(doc.getElementById("results-heading").focused, true, button);
+      assert.equal(doc.getElementById("results-empty").hidden, true, button);
+      assert.equal(doc.getElementById("example-banner").hidden, false, button);
+      assert.equal(doc.getElementById("example-form-banner").hidden, false, button);
+      for (const prefix of Object.values(StayPage.CARDS)) {
+        assert.notEqual(doc.getElementById(`${prefix}-card`).getAttribute("data-status"), "needs_input", `${button} ${prefix}`);
+      }
+      assert.equal(doc.getElementById("timeline-empty").hidden, true, button);
+      assert.ok(doc.getElementById("timeline-list").children.length >= 4, button);
+    }
+    // Nothing is saved by the example.
+    assert.equal(fresh.storage.getItem(StayPage.STORAGE_KEY), null);
+    // Editing a field makes the dates the visitor's own: the label goes.
+    doc.getElementById("entry-date").value = "2026-11-05";
+    doc.getElementById("dates-form").dispatch("input");
+    assert.equal(doc.getElementById("example-banner").hidden, true);
+    assert.equal(doc.getElementById("example-form-banner").hidden, true);
+    assert.equal(doc.getElementById("results-empty").hidden, true);
+    assert.match(HTML, /Example dates, replace with yours\./);
+    assert.match(HTML, /Dates only, not legal advice; confirm with your immigration office\./);
   }
 
   /**
@@ -793,6 +848,7 @@ test("dates are saved in this browser only, and come back on the next load", Sta
 test("the calendar file is built from the form and offered as a download link", StayClockSiteTest.testMakeIcsReminders);
 test("the page works without the assistant", StayClockSiteTest.testPageWorksWithoutTheAssistant);
 test("a link from another site fills the form", StayClockSiteTest.testLinkFillsTheForm);
+test("\"Try an example stay\" fills every card with labelled example dates", StayClockSiteTest.testTryAnExampleStay);
 test("no irreversible action, so no dialog words; the greeting is filled in", StayClockSiteTest.testDialogWordsAreFilledIn);
 test("the page has no template text left", StayClockSiteTest.testAssistantSectionIsFilledIn);
 test("chat forms with several actions get the runtime's dialog", StayClockSiteTest.testOtherBundlesGetRuntimeDialog);

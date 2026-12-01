@@ -127,42 +127,70 @@ export class StaySources {
   static LIST = [
     {
       id: "immigration",
+      short: "Immigration Bureau",
       title: "Immigration Bureau of Thailand (official)",
       url: "https://www.immigration.go.th/",
       kind: "official",
     },
     {
+      id: "immigration_act",
+      short: "Immigration Act",
+      title: "Immigration Act B.E. 2522 (1979), sections 37, 38, 39, 76, 77 and 81 (law text: unofficial English translation hosted by the Royal Thai Police; the Thai text is binding)",
+      url: "https://royalthaipolice.go.th/downloads/laws/laws_03_03-03.pdf",
+      kind: "law",
+    },
+    {
       id: "tm47_portal",
+      short: "TM.47 portal",
       title: "Online 90-day report portal, TM.47 (official)",
       url: "https://tm47.immigration.go.th/",
       kind: "official",
     },
     {
+      id: "tm30_portal",
+      short: "TM30 portal",
+      title: "Online TM30 notification of residence for foreigners (official)",
+      url: "https://tm30.immigration.go.th/",
+      kind: "official",
+    },
+    {
+      id: "thai_embassy_dc",
+      short: "Royal Thai Embassy",
+      title: "Royal Thai Embassy, Washington DC: Thailand visa overstay regulations (official)",
+      url: "https://washingtondc.thaiembassy.org/en/page/advice-on-thailand-visa-overstay-regulations",
+      kind: "official",
+    },
+    {
       id: "acclime",
+      short: "Acclime",
       title: "Acclime: 90-day reporting online",
       url: "https://thailand.acclime.com/guides/90-day-reporting-online/",
       kind: "guide",
     },
     {
       id: "thaiger",
+      short: "The Thaiger",
       title: "The Thaiger: how to complete your 90-day residency report",
       url: "https://thethaiger.com/guides/visa-information/how-to-complete-your-90-day-residency-report-for-long-term-visa-holders-in-thailand",
       kind: "guide",
     },
     {
       id: "cm_property",
+      short: "Chiang Mai Property",
       title: "Chiang Mai Property: 90-day report in Thailand",
       url: "https://chiangmai-property.com/chiang-mai/blog/90-day-report-thailand",
       kind: "guide",
     },
     {
       id: "thailandknowhow",
+      short: "Thailand Know How",
       title: "Thailand Know How: 90-day reporting online",
       url: "https://thailandknowhow.com/90-day-reporting-in-thailand-how-to-do-it-online/",
       kind: "guide",
     },
     {
       id: "duolexx",
+      short: "Duolexx",
       title: "Duolexx: TM30 vs the 90-day report",
       url: "https://duolexx.com/en/blog/tm30-vs-90-day-report-in-thailand-the-two-rules-explained",
       kind: "guide",
@@ -173,15 +201,14 @@ export class StaySources {
    * Look up sources by id.
    *
    * :param ids: The source ids.
-   * :return: Copies of the sources, in the order given.
+   * :return: Copies of the sources, in LIST order, so official and legal sources always
+   *   come before guides.
    */
   static pick(ids) {
     const picked = [];
-    for (const id of ids) {
-      for (const source of StaySources.LIST) {
-        if (source.id === id) {
-          picked.push({...source});
-        }
+    for (const source of StaySources.LIST) {
+      if (ids.includes(source.id)) {
+        picked.push({...source});
       }
     }
     return picked;
@@ -203,14 +230,19 @@ export class StayRules {
   static TIMELINE_DAYS = 120;
 
   /**
+   * When the rules and sources were last checked against the sources.
+   */
+  static RULES_CHECKED = "2 Dec 2026";
+
+  /**
    * The rules, each with the sources it comes from. Nothing here goes beyond the sources.
    */
   static RULES = [
     {
       id: "ninety_day_applies",
       topic: "90-day report (TM.47)",
-      rule: "The 90-day report applies only when you stay in Thailand for more than 90 days in a row.",
-      sources: ["immigration", "thaiger", "duolexx"],
+      rule: "The 90-day report applies only when you stay in Thailand for more than 90 days in a row, and repeats every 90 days (Immigration Act section 37(5)).",
+      sources: ["immigration", "immigration_act", "thaiger", "duolexx"],
     },
     {
       id: "ninety_day_due",
@@ -245,25 +277,25 @@ export class StayRules {
     {
       id: "ninety_day_fines",
       topic: "90-day report (TM.47)",
-      rule: "A late report costs a 2,000 THB fine, paid in person only. If you are caught not reporting, fines are higher: sources quote 4,000 to 5,000 THB.",
-      sources: ["acclime", "thaiger", "cm_property", "duolexx"],
+      rule: "A late report costs a 2,000 THB fine, paid in person only (per guides). If you are caught not reporting, the fine can be higher: the Act allows up to 5,000 THB plus up to 200 THB a day until you report (section 76), and guides quote 4,000 to 5,000 THB in practice.",
+      sources: ["immigration_act", "acclime", "thaiger", "cm_property", "duolexx"],
     },
     {
       id: "tm30_deadline",
       topic: "TM30 (notice of residence)",
-      rule: "The house owner, landlord or hotel must notify immigration within 24 hours of the foreigner's arrival at the address.",
-      sources: ["duolexx", "immigration"],
+      rule: "The house owner, landlord or hotel manager must notify immigration (form TM30) within 24 hours of the foreigner's arrival at the address (Immigration Act section 38). It can be filed online on the official TM30 system.",
+      sources: ["immigration", "immigration_act", "tm30_portal", "duolexx"],
     },
     {
       id: "tm30_fines",
       topic: "TM30 (notice of residence)",
-      rule: "A missed TM30 fine falls on the owner: up to 2,000 THB for individuals, up to 10,000 THB for hotels.",
-      sources: ["duolexx"],
+      rule: "A missed TM30 is the owner's offence: a fine of up to 2,000 THB, or 2,000 to 10,000 THB for a hotel manager (Immigration Act section 77).",
+      sources: ["immigration_act", "duolexx"],
     },
     {
       id: "tm30_practice",
       topic: "TM30 (notice of residence)",
-      rule: "Practice varies by office. Many expect a new TM30 after you return from abroad or from another province.",
+      rule: "Practice varies by office (per guides). Many expect a new TM30 after you return from abroad or from another province.",
       sources: ["duolexx"],
     },
     {
@@ -275,14 +307,14 @@ export class StayRules {
     {
       id: "overstay_fine",
       topic: "Permission to stay",
-      rule: "Overstaying costs 500 THB per day, capped at 20,000 THB. Longer overstays can lead to a ban on entering Thailand.",
-      sources: ["immigration"],
+      rule: "Overstaying costs 500 THB per day, capped at 20,000 THB (Royal Thai Embassy). The Act allows a fine of up to 20,000 THB, up to 2 years in prison, or both (section 81). Longer overstays can lead to a ban on entering Thailand.",
+      sources: ["immigration", "immigration_act", "thai_embassy_dc"],
     },
     {
       id: "re_entry_permit",
       topic: "Re-entry permit",
-      rule: "If you hold an extension of stay or a non-immigrant permission and leave Thailand without a re-entry permit, the permission is cancelled.",
-      sources: ["immigration"],
+      rule: "If you hold an extension of stay or a non-immigrant permission and leave Thailand without a re-entry permit, the permission is cancelled (Immigration Act section 39).",
+      sources: ["immigration", "immigration_act"],
     },
   ];
 
@@ -345,6 +377,29 @@ export class StayRules {
       values[name] = "";
     }
     return values;
+  }
+
+  /**
+   * Give a realistic example stay, counted from today in Thailand: entry 30 days ago,
+   * permitted to stay until 60 days ahead, staying more than 90 days, arrived at the
+   * address yesterday at 15:00, an extension holder who plans to travel. Every section
+   * of the result then has something to show.
+   *
+   * :param now: The moment to count from, as a Date.
+   * :return: The example's values, by field name.
+   */
+  static exampleValues(now) {
+    const today = StayDate.parse(StayDate.bangkokNow(now).date);
+    return {
+      ...StayRules.emptyValues(),
+      entryDate: StayDate.format(today - 30),
+      permittedUntil: StayDate.format(today + 60),
+      staysOver90Days: "yes",
+      addressArrivalDate: StayDate.format(today - 1),
+      addressArrivalTime: "15:00",
+      holdsExtension: "yes",
+      travelAbroad: "yes",
+    };
   }
 
   /**
@@ -421,6 +476,7 @@ export class StayRules {
       rules: rules,
       sources: StaySources.pick(StaySources.LIST.map(StayRules.sourceId)),
       disclaimer: StayRules.DISCLAIMER,
+      rulesChecked: StayRules.RULES_CHECKED,
     };
   }
 
@@ -510,6 +566,7 @@ export class StayRules {
       timelineDays: StayRules.TIMELINE_DAYS,
       missing: missing,
       disclaimer: StayRules.DISCLAIMER,
+      rulesChecked: StayRules.RULES_CHECKED,
     };
   }
 
@@ -637,7 +694,7 @@ export class StayRules {
       section.headline = `Due ${StayDate.label(due)}. The safe online window has closed: report in person by ${StayDate.label(inPersonCloses)}.`;
     } else {
       section.status = "past_due";
-      section.headline = `The due date ${StayDate.label(due)} has passed. If you reported, enter the next due date from your newest receipt. If not, report in person now: late reports cost 2,000 THB.`;
+      section.headline = `The due date ${StayDate.label(due)} has passed. If you reported, enter the next due date from your newest receipt. If not, report in person now: late reports cost 2,000 THB (per guides).`;
     }
     if (values.staysOver90Days !== "yes") {
       section.details.push("This applies only if you stay more than 90 days in a row. Leaving Thailand resets the count.");
@@ -706,7 +763,7 @@ export class StayRules {
       section.status = "upcoming";
       section.headline = `TM30 within 24 hours of arrival: by ${when}. The owner, landlord or hotel files it.`;
     }
-    section.details.push("Fines fall on the owner: up to 2,000 THB for individuals, up to 10,000 THB for hotels.");
+    section.details.push("Fines fall on the owner: up to 2,000 THB, or 2,000 to 10,000 THB for a hotel manager (Immigration Act section 77).");
     section.details.push("Many offices expect a new TM30 after you return from abroad or from another province. Ask your office.");
     StayRules.addEvent(events, today, deadline, "tm30", "TM30 deadline: the owner, landlord or hotel notifies immigration", time);
     return section;

@@ -266,7 +266,8 @@ test("the .ics file has one reminder per event, in UTC for the TM30 time and as 
 
 test("every rule cites sources that exist, and every source is used", () => {
   const all = StayRules.rulesAndSources();
-  assert.equal(all.sources.length, 7);
+  assert.equal(all.sources.length, 10);
+  assert.equal(all.rulesChecked, "2 Dec 2026");
   const used = new Set();
   for (const rule of all.rules) {
     assert.ok(rule.sources.length > 0, rule.id);
@@ -279,4 +280,62 @@ test("every rule cites sources that exist, and every source is used", () => {
     assert.ok(used.has(source.id), source.id);
   }
   assert.match(all.disclaimer, /not legal advice/);
+});
+
+test("official and legal sources come first in every list, and the law backs the TM30 and fine rules", () => {
+  const rank = {official: 0, law: 0, guide: 1};
+  const all = StayRules.rulesAndSources();
+  for (const list of [all.sources, ...all.rules.map((rule) => rule.sources)]) {
+    const ranks = list.map((source) => rank[source.kind]);
+    assert.deepEqual(ranks, [...ranks].sort(), JSON.stringify(list.map((source) => source.id)));
+  }
+  assert.equal(all.sources[0].id, "immigration");
+  const byId = Object.fromEntries(all.rules.map((rule) => [rule.id, rule]));
+  const ids = (rule) => rule.sources.map((source) => source.id);
+  // TM30: the duty is section 38, filed on the official TM30 system; the fines are section 77.
+  assert.ok(ids(byId.tm30_deadline).includes("immigration_act"));
+  assert.ok(ids(byId.tm30_deadline).includes("tm30_portal"));
+  assert.match(byId.tm30_deadline.rule, /section 38/);
+  assert.match(byId.tm30_fines.rule, /up to 2,000 THB, or 2,000 to 10,000 THB for a hotel manager \(Immigration Act section 77\)/);
+  assert.deepEqual(ids(byId.tm30_fines), ["immigration_act", "duolexx"]);
+  // The 90-day fines: what the law allows, and what guides report in practice.
+  assert.match(byId.ninety_day_fines.rule, /\(per guides\)/);
+  assert.match(byId.ninety_day_fines.rule, /up to 5,000 THB plus up to 200 THB a day until you report \(section 76\)/);
+  assert.match(byId.overstay_fine.rule, /section 81/);
+  assert.ok(ids(byId.overstay_fine).includes("thai_embassy_dc"));
+  assert.match(byId.re_entry_permit.rule, /section 39/);
+  const tm30 = calc({addressArrivalDate: "2026-12-02"}, bangkok("2026-12-02 09:00")).sections.tm30;
+  assert.equal(tm30.rules[0].sources[0].id, "immigration");
+  assert.ok(tm30.details.some((line) => line.includes("section 77")));
+});
+
+test("the example stay fills every section and the timeline, counted from today", () => {
+  for (const day of ["2026-12-02", "2027-02-28", "2027-12-31", "2028-03-01"]) {
+    const now = bangkok(`${day} 23:30`);
+    const values = StayRules.exampleValues(now);
+    const today = StayDate.parse(day);
+    assert.equal(StayDate.parse(values.entryDate), today - 30, day);
+    assert.equal(StayDate.parse(values.permittedUntil), today + 60, day);
+    assert.equal(StayDate.parse(values.addressArrivalDate), today - 1, day);
+    assert.equal(values.addressArrivalTime, "15:00");
+    assert.deepEqual([values.staysOver90Days, values.holdsExtension, values.travelAbroad], ["yes", "yes", "yes"]);
+    const result = calc(values, now);
+    for (const [key, section] of Object.entries(result.sections)) {
+      assert.notEqual(section.status, "needs_input", `${day} ${key}`);
+    }
+    assert.deepEqual(result.missing, []);
+    assert.ok(result.timeline.length >= 4, day);
+    assert.equal(result.sections.ninetyDay.dates.due.date, values.permittedUntil);
+    assert.equal(result.sections.reEntry.status, "warning");
+  }
+});
+
+test("the overstay fine table gives ready-made totals for the assistant to quote", () => {
+  const ok = calc({permittedUntil: "2027-03-01"}, bangkok("2026-12-02 09:00")).sections.permission;
+  const over = calc({permittedUntil: "2026-11-25"}, bangkok("2026-12-02 09:00")).sections.permission;
+  for (const section of [ok, over]) {
+    const table = Object.fromEntries(section.overstayFineTable.map((row) => [row.days, row.fineTHB]));
+    assert.deepEqual(table, {1: 500, 2: 1000, 3: 1500, 5: 2500, 7: 3500, 10: 5000, 14: 7000, 30: 15000, 40: 20000, 60: 20000});
+  }
+  assert.equal(over.overstayFineTHB, 3500);
 });

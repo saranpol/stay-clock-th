@@ -110,6 +110,9 @@ export class StayPage {
     this.icsUrl = null;
     this.icsText = "";
     this.icsEvents = [];
+    // The example's values while they fill the form, so its label shows only until the
+    // visitor changes a field.
+    this.example = null;
   }
 
   /**
@@ -136,6 +139,9 @@ export class StayPage {
     this.doc.getElementById("save-dates").addEventListener("click", this.onSave.bind(this));
     this.doc.getElementById("forget-dates").addEventListener("click", this.onForget.bind(this));
     this.doc.getElementById("make-ics").addEventListener("click", this.onMakeIcs.bind(this));
+    this.doc.getElementById("try-example").addEventListener("click", this.onExample.bind(this));
+    this.doc.getElementById("try-example-results").addEventListener("click", this.onExample.bind(this));
+    this.doc.getElementById("rules-checked").textContent = StayRules.RULES_CHECKED;
     this.render();
     return this;
   }
@@ -230,7 +236,33 @@ export class StayPage {
       this.renderCard(prefix, result.sections[key]);
     }
     this.renderTimeline(result.timeline);
+    let empty = true;
+    for (const key of Object.keys(StayPage.CARDS)) {
+      if (result.sections[key].status !== "needs_input") {
+        empty = false;
+      }
+    }
+    this.doc.getElementById("results-empty").hidden = !empty;
+    const showingExample = this.example !== null && JSON.stringify(this.readForm()) === JSON.stringify(this.example);
+    this.doc.getElementById("example-banner").hidden = !showingExample;
+    this.doc.getElementById("example-form-banner").hidden = !showingExample;
     return result;
+  }
+
+  /**
+   * Fill the form with a realistic example stay, counted from today, and show its
+   * results, labelled as an example.
+   *
+   * :return: {ok: true, form}.
+   */
+  fillExample() {
+    this.example = StayRules.exampleValues(StayRules.clock());
+    this.writeForm(this.example);
+    this.render();
+    return {
+      ok: true,
+      form: this.readForm(),
+    };
   }
 
   /**
@@ -284,7 +316,7 @@ export class StayPage {
       link.setAttribute("href", source.url);
       link.setAttribute("rel", "noopener");
       link.setAttribute("class", "source-link");
-      link.textContent = source.title.split(":")[0].replace(" (official)", "");
+      link.textContent = source.short;
       links.push(link);
     }
     return links;
@@ -347,7 +379,7 @@ export class StayPage {
       link.textContent = source.title;
       const kind = this.doc.createElement("span");
       kind.setAttribute("class", `source-kind ${source.kind}`);
-      kind.textContent = source.kind === "official" ? "Official" : "Guide";
+      kind.textContent = {official: "Official", law: "Law text", guide: "Guide"}[source.kind];
       item.append(kind, " ", link);
       items.push(item);
     }
@@ -536,6 +568,15 @@ export class StayPage {
       this.inputs[result.field].focus();
       return;
     }
+    this.doc.getElementById("results-heading").focus();
+  }
+
+  /**
+   * Show the example stay when the visitor presses a "Try an example stay" button, and
+   * move to the results.
+   */
+  onExample() {
+    this.fillExample();
     this.doc.getElementById("results-heading").focus();
   }
 

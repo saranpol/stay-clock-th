@@ -18,6 +18,7 @@ class SiteActions {
    */
   static registerActions(actions) {
     actions.register(SiteActions.readStateAction());
+    actions.register(SiteActions.stayClockLinkAction());
     actions.register(SiteActions.fillFormAction());
     actions.register(SiteActions.recordAction());
   }
@@ -78,6 +79,40 @@ class SiteActions {
    */
   static readState() {
     return App.page.getState();
+  }
+
+  /**
+   * Build the link that opens Stay Clock's timeline with a guest's arrival filled in.
+   *
+   * :return: The action definition.
+   */
+  static stayClockLinkAction() {
+    const fields = SiteActions.fields();
+    return {
+      name: "get_stay_clock_link",
+      description: "Build the link that opens Stay Clock's calculator with a foreign guest's arrival filled in, showing the TM30 deadline and the full timeline. Changes nothing. Call it in the same reply as your Stay Clock request, with the same arrival, and give its url with its text after Stay Clock answers.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["arrivalDate"],
+        properties: {
+          arrivalDate: fields.arrivalDate,
+          arrivalTime: fields.arrivalTime,
+        },
+      },
+      execute: SiteActions.stayClockLink,
+    };
+  }
+
+  /**
+   * Build the link through the page's own method.
+   *
+   * :param args: The validated arrival.
+   * :return: {ok, text, url}, or a refusal.
+   */
+  static stayClockLink(args) {
+    return App.page.stayClockLink(args);
   }
 
   /**
