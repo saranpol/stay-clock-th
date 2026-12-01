@@ -751,6 +751,11 @@ export class StayRules {
       section.details.push(`Extensions must be applied for before that date. Many offices accept applications from about ${StayDate.label(extensionFrom)}: check your office.`);
       section.details.push("Overstaying costs 500 THB a day, capped at 20,000 THB. Longer overstays can lead to an entry ban.");
     }
+    // Ready-made totals, so an assistant quotes the fine for N days instead of multiplying itself.
+    section.overstayFineTable = [1, 2, 3, 5, 7, 10, 14, 30, 40, 60].map((d) => ({
+      days: d,
+      fineTHB: Math.min(d * StayRules.OVERSTAY_THB_PER_DAY, StayRules.OVERSTAY_CAP_THB),
+    }));
     StayRules.addEvent(events, today, extensionFrom, "permission", "Extension applications: many offices accept them from about this date (check your office)");
     StayRules.addEvent(events, today, until, "permission", "Last day of your permission to stay");
     return section;
