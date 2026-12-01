@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stay Clock: Thailand immigration dates for foreigners</title>
+  <meta name="description" content="Work out your Thai 90-day report (TM.47), TM30, permission-to-stay and re-entry permit dates from your own stamps, with the rules and their sources. Free, no sign-up, works in your browser.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#calculator">Skip to the calculator</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./" aria-label="Stay Clock home">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 3"/>
+          <circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M24 15v9l6 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Stay Clock <span class="brand-tag">Thailand</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#calculator">Calculator</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#rules">Rules</a>
+        <a href="#sources">Sources</a>
+        <a href="#assistant">Assistant</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">For foreigners living in Thailand</p>
+        <h1>Your 90-day report, TM30 and visa dates, worked out from your own stamps.</h1>
+        <p class="lede">Expat guides disagree on the dates, and a missed one costs 2,000 THB or more. Stay Clock applies the rules to your dates, shows each rule's source, and warns you where the sources disagree.</p>
+        <ul class="promises">
+          <li>No sign-up, no key needed</li>
+          <li>No passport number or name</li>
+          <li>Calendar reminders (.ics)</li>
+        </ul>
+        <p class="today">Today in Thailand: <strong id="today-label">loading…</strong></p>
+      </div>
+    </section>
+
+    <div class="wrap layout" id="calculator">
+      <section class="panel form-panel" aria-labelledby="form-heading">
+        <h2 id="form-heading">Your dates</h2>
+        <p class="hint">Use the dates printed in your passport and receipts. Leave out what you do not know: each result says what it still needs.</p>
+        <form id="dates-form" novalidate>
+          <fieldset>
+            <legend>Your stay</legend>
+            <label for="entry-date">Date of your last entry into Thailand
+              <span class="field-help">The date in your most recent arrival stamp.</span>
+            </label>
+            <input type="date" id="entry-date" name="entryDate" min="2000-01-01" max="2100-12-31">
+
+            <label for="permitted-until">Permitted to stay until
+              <span class="field-help">From the arrival stamp, or from your extension of stay.</span>
+            </label>
+            <input type="date" id="permitted-until" name="permittedUntil" min="2000-01-01" max="2100-12-31">
+
+            <label for="stays-over-90">Will you stay more than 90 days in a row?</label>
+            <select id="stays-over-90" name="staysOver90Days">
+              <option value="">Choose…</option>
+              <option value="yes">Yes</option>
+              <option value="no">No, I leave within 90 days</option>
+              <option value="unsure">Not sure</option>
+            </select>
+
+            <label for="receipt-next-due">Next 90-day due date on your last TM.47 receipt <span class="optional">optional</span>
+              <span class="field-help">Used instead of entry + 90 days when you give it.</span>
+            </label>
+            <input type="date" id="receipt-next-due" name="receiptNextDue" min="2000-01-01" max="2100-12-31">
+          </fieldset>
+
+          <fieldset>
+            <legend>Your address (TM30) <span class="optional">optional</span></legend>
+            <div class="two-up">
+              <div>
+                <label for="address-arrival-date">Arrived at your current address</label>
+                <input type="date" id="address-arrival-date" name="addressArrivalDate" min="2000-01-01" max="2100-12-31">
+              </div>
+              <div>
+                <label for="address-arrival-time">At (Thailand time)</label>
+                <input type="time" id="address-arrival-time" name="addressArrivalTime">
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Travel</legend>
+            <label for="holds-extension">Do you hold an extension of stay or a non-immigrant permission?</label>
+            <select id="holds-extension" name="holdsExtension">
+              <option value="">Choose…</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+              <option value="unsure">Not sure</option>
+            </select>
+
+            <label for="travel-abroad">Do you plan to travel abroad before it ends?</label>
+            <select id="travel-abroad" name="travelAbroad">
+              <option value="">Choose…</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+              <option value="unsure">Not sure</option>
+            </select>
+          </fieldset>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <div class="button-row">
+            <button type="submit" id="calc-button" class="primary">Work out my dates</button>
+            <button type="button" id="make-ics">Download reminders (.ics)</button>
+          </div>
+          <p class="ics-row"><a id="ics-link" class="ics-link" hidden>Download</a> <span id="ics-note" role="status"></span></p>
+          <div class="save-row">
+            <button type="button" id="save-dates" class="quiet">Save in this browser</button>
+            <button type="button" id="forget-dates" class="quiet">Forget saved dates</button>
+          </div>
+          <p id="saved-note" class="saved-note" role="status"></p>
+        </form>
+      </section>
+
+      <section class="results" aria-labelledby="results-heading">
+        <h2 id="results-heading" tabindex="-1">What is due, and when</h2>
+        <article class="card" id="ninety-card" data-status="needs_input">
+          <header class="card-head">
+            <h3>90-day report <span class="form-code">TM.47</span></h3>
+            <span class="stamp" id="ninety-status">Needs a date</span>
+          </header>
+          <p class="headline" id="ninety-headline"></p>
+          <dl class="dates" id="ninety-dates"></dl>
+          <ul class="notes" id="ninety-details"></ul>
+          <details class="card-rules">
+            <summary>The rules and their sources</summary>
+            <ul id="ninety-rules"></ul>
+          </details>
+        </article>
+
+        <article class="card" id="tm30-card" data-status="needs_input">
+          <header class="card-head">
+            <h3>Notice of residence <span class="form-code">TM30</span></h3>
+            <span class="stamp" id="tm30-status">Needs a date</span>
+          </header>
+          <p class="headline" id="tm30-headline"></p>
+          <dl class="dates" id="tm30-dates"></dl>
+          <ul class="notes" id="tm30-details"></ul>
+          <details class="card-rules">
+            <summary>The rules and their sources</summary>
+            <ul id="tm30-rules"></ul>
+          </details>
+        </article>
+
+        <article class="card" id="permission-card" data-status="needs_input">
+          <header class="card-head">
+            <h3>Permission to stay</h3>
+            <span class="stamp" id="permission-status">Needs a date</span>
+          </header>
+          <p class="headline" id="permission-headline"></p>
+          <dl class="dates" id="permission-dates"></dl>
+          <ul class="notes" id="permission-details"></ul>
+          <details class="card-rules">
+            <summary>The rules and their sources</summary>
+            <ul id="permission-rules"></ul>
+          </details>
+        </article>
+
+        <article class="card" id="reentry-card" data-status="needs_input">
+          <header class="card-head">
+            <h3>Re-entry permit</h3>
+            <span class="stamp" id="reentry-status">Needs a date</span>
+          </header>
+          <p class="headline" id="reentry-headline"></p>
+          <dl class="dates" id="reentry-dates"></dl>
+          <ul class="notes" id="reentry-details"></ul>
+          <details class="card-rules">
+            <summary>The rules and their sources</summary>
+            <ul id="reentry-rules"></ul>
+          </details>
+        </article>
+        <noscript><p class="card">Stay Clock works out your dates with JavaScript in your browser. Turn it on to see your results.</p></noscript>
+      </section>
+    </div>
+
+    <section class="wrap band" id="timeline" aria-labelledby="timeline-heading">
+      <h2 id="timeline-heading">Your next 120 days</h2>
+      <ol class="timeline" id="timeline-list"></ol>
+      <p id="timeline-empty" class="hint">Nothing in the next 120 days yet. Add your dates above.</p>
+    </section>
+
+    <section class="wrap band" id="rules" aria-labelledby="rules-heading">
+      <h2 id="rules-heading">The rules Stay Clock applies</h2>
+      <p class="hint">Each rule names its sources. Where they disagree, Stay Clock says so and shows the safer choice.</p>
+      <div class="rules-list" id="rules-list"></div>
+    </section>
+
+    <section class="wrap band" id="sources" aria-labelledby="sources-heading">
+      <h2 id="sources-heading">Sources</h2>
+      <ol class="sources-list" id="sources-list"></ol>
+      <p class="disclaimer" id="disclaimer"><strong>Not legal advice.</strong> Rules and office practice change, and differ between immigration offices. Confirm your dates with your local immigration office. Stay Clock only works out dates: it does not say which visa you can get or whether you are eligible.</p>
+    </section>
+
+    <section id="assistant" class="assistant wrap band" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Stay Clock</h2>
+      <p>Ask in plain words, such as "I entered on 5 Jan 2027 and my stamp says permitted until 4 Apr 2027. When is my 90-day report?" The assistant works out every date with the same calculator, cites the source for each rule, and can fill in the form, save your dates in this browser or make your calendar reminders. It does not give legal advice or say which visa to get.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below, with your own key. Nothing on this page is irreversible, so the assistant never needs to ask you to confirm.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>Stay Clock</strong> is a free, open-source tool and an <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic website</a>: other sites' assistants can call its calculator. Its agent network is public at <a href="agent-manifest.json">agent-manifest.json</a>.</p>
+      <p>Not legal advice. Not affiliated with the Immigration Bureau of Thailand. <a href="https://github.com/saranpol/stay-clock-th">Source code</a> (MIT).</p>
+    </div>
+  </footer>
+</body>
+</html>

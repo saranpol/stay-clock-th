@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "baan_suan_guesthouse",
+      "front_man": "baan_suan_desk",
+      "aliases": [
+        "baan_suan_guesthouse",
+        "baan_suan_desk"
+      ],
+      "url": "baan_suan_guesthouse"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baan Suan Guesthouse, Chiang Mai (demo)</title>
+  <meta name="description" content="A fictional Chiang Mai guesthouse whose desk assistant asks Stay Clock, another agent website, what to file with immigration for a foreign guest.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./">
+        <svg class="leaf" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32C8 16 18 7 34 6c-1 16-10 26-26 26z" fill="currentColor"/><path d="M8 32 24 16" stroke="#f6efe2" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span>Baan Suan <small>Guesthouse · Chiang Mai</small></span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#rooms">Rooms</a>
+        <a href="#desk">Owner's desk</a>
+        <a href="#assistant">Desk assistant</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="demo-badge">Fictional demo site</p>
+          <h1>A quiet garden house in the old city.</h1>
+          <p class="lede">Four rooms around a mango garden, a short walk from Tha Phae Gate. Our desk assistant helps us check guests in, and asks Stay Clock what we must file with immigration for a foreign guest.</p>
+        </div>
+        <svg class="hero-art" viewBox="0 0 320 220" role="img" aria-label="A teak house in a garden">
+          <rect x="0" y="170" width="320" height="50" fill="#a7c49a"/>
+          <circle cx="262" cy="52" r="28" fill="#f2c879"/>
+          <path d="M60 110 160 50l100 60z" fill="#7a3f22"/>
+          <rect x="78" y="108" width="164" height="70" fill="#a35d34"/>
+          <rect x="100" y="125" width="30" height="30" fill="#f6efe2"/>
+          <rect x="190" y="125" width="30" height="30" fill="#f6efe2"/>
+          <rect x="146" y="130" width="28" height="48" fill="#5b2e19"/>
+          <circle cx="40" cy="140" r="34" fill="#3f7a4a"/>
+          <rect x="36" y="160" width="8" height="24" fill="#5b2e19"/>
+          <circle cx="292" cy="150" r="22" fill="#3f7a4a"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="wrap band" id="rooms" aria-labelledby="rooms-heading">
+      <h2 id="rooms-heading">Rooms</h2>
+      <ul class="room-list" id="room-list"></ul>
+    </section>
+
+    <section class="wrap band" id="desk" aria-labelledby="desk-heading">
+      <h2 id="desk-heading">Owner's desk: check a guest in</h2>
+      <p class="hint">The desk records when a guest arrived, whether they are foreign or Thai, and the room. It never takes a name, a passport number or contact details. For a foreign guest, the owner must send a TM30 notice to immigration: Stay Clock gives the deadline.</p>
+      <div class="desk-grid">
+        <form id="checkin-form" class="panel" novalidate>
+          <div class="two-up">
+            <div>
+              <label for="arrival-date">Arrival date</label>
+              <input type="date" id="arrival-date" name="arrivalDate" required>
+            </div>
+            <div>
+              <label for="arrival-time">Arrival time</label>
+              <input type="time" id="arrival-time" name="arrivalTime" required>
+            </div>
+          </div>
+          <label for="nationality">Guest</label>
+          <select id="nationality" name="nationality" required>
+            <option value="">Choose</option>
+            <option value="foreign">Foreign guest</option>
+            <option value="thai">Thai guest</option>
+          </select>
+          <label for="room">Room</label>
+          <select id="room" name="roomId" required></select>
+          <p id="checkin-error" class="form-error" role="alert" hidden></p>
+          <button type="submit">Record check-in</button>
+          <p class="fine">Recorded check-ins cannot be edited or removed.</p>
+        </form>
+        <div class="panel log-panel">
+          <div id="checkin-result" class="checkin-result" tabindex="-1" role="status" hidden></div>
+          <h3>Desk log</h3>
+          <ol class="checkin-log" id="checkin-log"></ol>
+          <p id="log-empty" class="hint">No check-ins recorded in this browser yet.</p>
+        </div>
+      </div>
+      <aside class="facts">
+        <p>Immigration dates for foreign guests: <a id="stay-clock-link" rel="noopener">Stay Clock</a></p>
+        <p id="contact"></p>
+        <p id="demo-note"></p>
+      </aside>
+    </section>
+
+    <section id="assistant" class="assistant wrap band" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the Baan Suan desk assistant</h2>
+      <p>Try "A foreign guest checks in today at 14:00. What must I file and by when?" The assistant asks Stay Clock, another agent website, after you agree on a card. It can also put a check-in in the form, or record it after you confirm.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Before the assistant contacts Stay Clock, a card shows you the request, and Stay Clock's network then runs in this browser on your key. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Baan Suan Guesthouse is fictional, made to show two open agentic websites working together. Its agent network is public at <a href="agent-manifest.json">agent-manifest.json</a>. <a href="https://github.com/saranpol/stay-clock-th">Source code</a> (MIT).</p>
+    </div>
+  </footer>
+</body>
+</html>

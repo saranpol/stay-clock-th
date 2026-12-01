@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "baan_suan_guesthouse"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

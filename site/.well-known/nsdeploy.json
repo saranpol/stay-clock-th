@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "stay_clock",
+      "front_man": "stay_clock_desk",
+      "aliases": [
+        "stay_clock",
+        "stay_clock_desk"
+      ],
+      "url": "stay_clock"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

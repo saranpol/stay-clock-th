@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "stay_clock"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

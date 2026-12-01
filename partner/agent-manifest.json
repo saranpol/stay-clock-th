@@ -1,0 +1,85 @@
+{
+  "brand": "Baan Suan Desk Assistant",
+  "networks": [
+    {
+      "name": "baan_suan_guesthouse",
+      "front_man": "baan_suan_desk",
+      "hocon": "./baan_suan_guesthouse.network.json",
+      "description": "Ask about our rooms, put a check-in in the desk form or record it, and find out from Stay Clock what to file with immigration for a foreign guest.",
+      "tags": [
+        "agentified-website",
+        "guesthouse",
+        "demo"
+      ],
+      "sample_queries": [
+        "A foreign guest checks in today at 14:00. What must I file and by when?",
+        "Which room sleeps four, and which one is step-free?",
+        "Put a foreign guest arriving today at 15:30 in the Garden Room into the check-in form.",
+        "Record a check-in: a Thai guest arrived today at 10:15 in the Teak Room.",
+        "Which check-ins have we recorded, and which of them were foreign guests?",
+        "Please file the TM30 for my guest and keep a copy of her passport."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://saranpol.github.io",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers, after the visitor agrees: Stay Clock at https://saranpol.github.io, and its local copy on port 8080 for testing."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "baan_suan_guesthouse",
+    "front_man": "baan_suan_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2f5d3a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "baan_suan_guesthouse",
+        "front_man": "baan_suan_desk",
+        "aliases": [
+          "baan_suan_guesthouse",
+          "baan_suan_desk"
+        ],
+        "url": "baan_suan_guesthouse"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_guesthouse_state",
+      "fill_check_in_form",
+      "record_check_in"
+    ]
+  }
+}

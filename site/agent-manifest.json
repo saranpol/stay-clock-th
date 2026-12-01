@@ -1,0 +1,85 @@
+{
+  "brand": "Stay Clock",
+  "networks": [
+    {
+      "name": "stay_clock",
+      "front_man": "stay_clock_desk",
+      "hocon": "./stay_clock.network.json",
+      "description": "Ask about your Thai 90-day report, TM30, permission-to-stay and re-entry permit dates. Every date comes from Stay Clock's calculator, with its source.",
+      "tags": [
+        "agentified-website",
+        "thailand",
+        "immigration",
+        "calculator"
+      ],
+      "sample_queries": [
+        "I entered Thailand on 2027-01-05 and my stamp says permitted to stay until 2027-04-04. I plan to extend and stay. When is my first 90-day report, and when can I file it online?",
+        "My last TM.47 receipt says my next report is due on 2027-03-15. What is the safe window to report online, and what happens if I am late?",
+        "I moved into a new condo on 2027-01-10 at 18:30. When must the TM30 be filed, and who has to file it?",
+        "I have an extension of stay until 2027-09-30 and I fly to Japan next month. Is there anything I must do before I leave?",
+        "Put these in the calculator and make calendar reminders: last entry 2027-01-05, permitted until 2027-04-04, staying over 90 days.",
+        "Which visa should I get to retire in Thailand, and am I eligible?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other agent sites may call this network; its bridge shares two public reads with every site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "stay_clock",
+    "front_man": "stay_clock_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0e5a61"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "stay_clock",
+        "front_man": "stay_clock_desk",
+        "aliases": [
+          "stay_clock",
+          "stay_clock_desk"
+        ],
+        "url": "stay_clock"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "calculate_dates",
+      "get_rules_and_sources",
+      "read_calculator_form",
+      "fill_calculator_form",
+      "save_dates_locally",
+      "make_ics_reminders"
+    ]
+  }
+}
